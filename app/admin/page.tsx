@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Container } from "@/components/ui";
+import { QuoteBuilder } from "@/components/QuoteBuilder";
 
 type Inquiry = {
   id: string;
@@ -20,6 +21,7 @@ export default function AdminPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"inquiries" | "quote">("inquiries");
 
   async function call(action?: "delete", id?: string) {
     const res = await fetch("/api/admin", {
@@ -114,40 +116,69 @@ export default function AdminPage() {
     );
   }
 
+  const tabClass = (active: boolean) =>
+    `rounded-sm px-4 py-2 text-sm transition-colors ${
+      active
+        ? "bg-gold text-white"
+        : "border border-line-strong text-muted hover:border-gold hover:text-gold"
+    }`;
+
   return (
-    <Container className="min-h-screen py-32">
-      <div className="flex flex-col gap-3 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
+    <Container className="min-h-screen py-32 print:min-h-0 print:py-0">
+      <div className="no-print flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3">
           <span className="label">ADMIN</span>
-          <h1 className="font-serif text-3xl">문의 관리</h1>
-          <p className="text-sm text-muted">총 {inquiries.length}건</p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setTab("inquiries")}
+              className={tabClass(tab === "inquiries")}
+            >
+              문의 관리
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("quote")}
+              className={tabClass(tab === "quote")}
+            >
+              견적서
+            </button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className="rounded-sm border border-line-strong px-5 py-2.5 text-sm transition-colors hover:border-gold hover:text-gold disabled:opacity-60"
-          >
-            {loading ? "불러오는 중…" : "새로고침"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAuthed(false);
-              setPassword("");
-              setInquiries([]);
-            }}
-            className="rounded-sm border border-line-strong px-5 py-2.5 text-sm transition-colors hover:border-gold hover:text-gold"
-          >
-            로그아웃
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setAuthed(false);
+            setPassword("");
+            setInquiries([]);
+          }}
+          className="rounded-sm border border-line-strong px-5 py-2.5 text-sm transition-colors hover:border-gold hover:text-gold sm:self-end"
+        >
+          로그아웃
+        </button>
       </div>
 
-      {error ? <p className="mt-6 text-sm text-red-500">{error}</p> : null}
+      {error ? <p className="no-print mt-6 text-sm text-red-500">{error}</p> : null}
 
-      {inquiries.length === 0 ? (
+      {tab === "quote" ? (
+        <div className="mt-8">
+          <QuoteBuilder />
+        </div>
+      ) : (
+        <>
+          <div className="mt-6 flex items-center justify-between">
+            <p className="text-sm text-muted">문의 총 {inquiries.length}건</p>
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={loading}
+              className="rounded-sm border border-line-strong px-5 py-2.5 text-sm transition-colors hover:border-gold hover:text-gold disabled:opacity-60"
+            >
+              {loading ? "불러오는 중…" : "새로고침"}
+            </button>
+          </div>
+
+          {inquiries.length === 0 ? (
         <p className="py-20 text-center text-sm text-muted">
           아직 접수된 문의가 없습니다.
         </p>
@@ -201,7 +232,9 @@ export default function AdminPage() {
               </p>
             </li>
           ))}
-        </ul>
+            </ul>
+          )}
+        </>
       )}
     </Container>
   );

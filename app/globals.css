@@ -262,3 +262,29 @@ body::before {
 .card-hover:hover {
   border-color: var(--color-line-strong);
 }
+
+/* ---------- 인쇄(견적서 PDF) ---------- */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  body::before {
+    display: none !important;
+  }
+  .quote-doc {
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}
