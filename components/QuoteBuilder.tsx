@@ -263,14 +263,14 @@ export function QuoteBuilder() {
         {/* Header */}
         <div className="flex items-start justify-between">
           <div>
-            <div className="text-[0.62rem] font-semibold tracking-[0.4em] text-[#b3b8c0]">
+            <div className="text-[0.62rem] font-semibold tracking-[0.4em] text-[#6b7280]">
               QUOTATION
             </div>
             <h1 className="mt-2 text-[2.6rem] font-bold leading-none tracking-tight">
               견적서
             </h1>
           </div>
-          <div className="mt-1 text-right text-xs leading-6 text-[#8a9098]">
+          <div className="mt-1 text-right text-xs leading-6 text-[#4b5563]">
             <div>
               No.&nbsp;<span className="text-[#16181d]">{quoteNo || "—"}</span>
             </div>
@@ -283,26 +283,26 @@ export function QuoteBuilder() {
         {/* From / To */}
         <div className="mt-11 grid gap-10 sm:grid-cols-2">
           <div>
-            <div className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#b3b8c0]">
+            <div className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#6b7280]">
               To
             </div>
             <div className="mt-2.5 text-lg font-semibold">
               {receiver.company || "○○○"}
-              <span className="ml-1 text-sm font-normal text-[#8a9098]">
+              <span className="ml-1 text-sm font-normal text-[#4b5563]">
                 귀하
               </span>
             </div>
-            <div className="mt-2 flex flex-col gap-0.5 text-sm text-[#6b7280]">
+            <div className="mt-2 flex flex-col gap-0.5 text-sm text-[#374151]">
               {receiver.manager && <div>담당 {receiver.manager}</div>}
               {receiver.phone && <div>{receiver.phone}</div>}
             </div>
           </div>
           <div>
-            <div className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#b3b8c0]">
+            <div className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#6b7280]">
               From
             </div>
             <div className="mt-2.5 text-lg font-semibold">{company.nameKo}</div>
-            <div className="mt-2 flex flex-col gap-0.5 text-sm text-[#6b7280]">
+            <div className="mt-2 flex flex-col gap-0.5 text-sm text-[#374151]">
               <div>대표 {company.ceo}</div>
               {bizNo && <div>사업자등록번호 {bizNo}</div>}
               <div>{company.address}</div>
@@ -312,20 +312,20 @@ export function QuoteBuilder() {
         </div>
 
         {(event.name || event.date || event.place) && (
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-1.5 border-t border-[#eef0f2] pt-6 text-sm text-[#6b7280]">
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-1.5 border-t border-[#d7dbe0] pt-6 text-sm text-[#374151]">
             {event.name && (
               <span>
-                <span className="text-[#b3b8c0]">행사명</span> {event.name}
+                <span className="text-[#6b7280]">행사명</span> {event.name}
               </span>
             )}
             {event.date && (
               <span>
-                <span className="text-[#b3b8c0]">행사일</span> {event.date}
+                <span className="text-[#6b7280]">행사일</span> {event.date}
               </span>
             )}
             {event.place && (
               <span>
-                <span className="text-[#b3b8c0]">장소</span> {event.place}
+                <span className="text-[#6b7280]">장소</span> {event.place}
               </span>
             )}
           </div>
@@ -333,8 +333,8 @@ export function QuoteBuilder() {
 
         {/* Total banner */}
         <div className="mt-9 flex items-baseline justify-between border-y border-[#16181d] py-5">
-          <span className="text-sm font-medium text-[#6b7280]">
-            합계금액 <span className="text-[#b3b8c0]">(VAT 포함)</span>
+          <span className="text-sm font-medium text-[#374151]">
+            합계금액 <span className="text-[#6b7280]">(VAT 포함)</span>
           </span>
           <span className="text-[2rem] font-bold leading-none tracking-tight text-[#0d1b2e]">
             {"₩"}
@@ -345,7 +345,7 @@ export function QuoteBuilder() {
         {/* Line items */}
         <table className="mt-8 w-full text-sm">
           <thead>
-            <tr className="border-b border-[#16181d] text-[0.72rem] uppercase tracking-wider text-[#b3b8c0]">
+            <tr className="border-b border-[#16181d] text-[0.72rem] uppercase tracking-wider text-[#6b7280]">
               <th className="pb-3 text-left font-semibold">품목</th>
               <th className="w-16 pb-3 text-right font-semibold">수량</th>
               <th className="w-28 pb-3 text-right font-semibold">단가</th>
@@ -354,12 +354,12 @@ export function QuoteBuilder() {
           </thead>
           <tbody>
             {rows.map((it) => (
-              <tr key={it.id} className="border-b border-[#f0f1f3]">
+              <tr key={it.id} className="border-b border-[#d7dbe0]">
                 <td className="py-3.5 pr-3">{it.name || " "}</td>
-                <td className="py-3.5 text-right text-[#6b7280]">
+                <td className="py-3.5 text-right text-[#374151]">
                   {it.qty ? won(num(it.qty)) : ""}
                 </td>
-                <td className="py-3.5 text-right text-[#6b7280]">
+                <td className="py-3.5 text-right text-[#374151]">
                   {it.price ? won(num(it.price)) : ""}
                 </td>
                 <td className="py-3.5 text-right font-medium">
@@ -373,11 +373,11 @@ export function QuoteBuilder() {
         {/* Totals */}
         <div className="mt-6 flex justify-end">
           <div className="flex w-full max-w-[260px] flex-col gap-2.5 text-sm">
-            <div className="flex justify-between text-[#6b7280]">
+            <div className="flex justify-between text-[#374151]">
               <span>공급가액</span>
               <span className="text-[#16181d]">{won(supplyExVat)}</span>
             </div>
-            <div className="flex justify-between text-[#6b7280]">
+            <div className="flex justify-between text-[#374151]">
               <span>부가세 (10%)</span>
               <span className="text-[#16181d]">{won(vat)}</span>
             </div>
@@ -392,10 +392,10 @@ export function QuoteBuilder() {
         </div>
 
         {/* Notes */}
-        <div className="mt-12 flex flex-col gap-1 border-t border-[#eef0f2] pt-6 text-xs leading-relaxed text-[#8a9098]">
+        <div className="mt-12 flex flex-col gap-1 border-t border-[#d7dbe0] pt-6 text-xs leading-relaxed text-[#4b5563]">
           <div>유효기간 · {validity}</div>
           {note && <div className="whitespace-pre-wrap">비고 · {note}</div>}
-          <div className="mt-4 text-[#c3c7ce]">
+          <div className="mt-4 text-[#9aa0a8]">
             본 견적서는 참고용이며, 최종 금액은 협의 후 확정됩니다.
           </div>
         </div>
