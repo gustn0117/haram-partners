@@ -50,12 +50,16 @@ export function QuoteBuilder() {
     (sum, it) => sum + num(it.qty) * num(it.price),
     0,
   );
-  const vat = vatIncluded ? Math.round((supply * 10) / 110) : Math.round(supply * 0.1);
+  const vat = vatIncluded
+    ? Math.round((supply * 10) / 110)
+    : Math.round(supply * 0.1);
   const supplyExVat = vatIncluded ? supply - vat : supply;
   const total = vatIncluded ? supply : supply + vat;
 
   function updateItem(id: string, patch: Partial<Item>) {
-    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+    setItems((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, ...patch } : it)),
+    );
   }
   function addItem() {
     setItems((prev) => [
@@ -64,8 +68,14 @@ export function QuoteBuilder() {
     ]);
   }
   function removeItem(id: string) {
-    setItems((prev) => (prev.length > 1 ? prev.filter((it) => it.id !== id) : prev));
+    setItems((prev) =>
+      prev.length > 1 ? prev.filter((it) => it.id !== id) : prev,
+    );
   }
+
+  const rows = filledItems.length
+    ? filledItems
+    : [{ id: "e", name: "", qty: "", price: "" }];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] print:block">
@@ -248,126 +258,145 @@ export function QuoteBuilder() {
         </Field>
       </div>
 
-      {/* ── 견적서 미리보기 / 인쇄 영역 ── */}
-      <div className="quote-doc rounded-2xl border border-line bg-white p-8 text-[#1a1a1a] md:p-10">
-        <div className="flex items-start justify-between border-b-2 border-[#1a1a1a] pb-4">
-          <h1 className="text-3xl font-bold tracking-[0.3em]">견 적 서</h1>
-          <div className="text-right text-xs leading-relaxed text-[#444]">
-            <div>견적일자 : {quoteDate || "―"}</div>
-            <div>견적번호 : {quoteNo || "―"}</div>
+      {/* ── 견적서 미리보기 / 인쇄 영역 (모던·미니멀) ── */}
+      <div className="quote-doc rounded-2xl border border-line bg-white p-9 text-[#16181d] md:p-14">
+        {/* Header */}
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-[0.62rem] font-semibold tracking-[0.4em] text-[#b3b8c0]">
+              QUOTATION
+            </div>
+            <h1 className="mt-2 text-[2.6rem] font-bold leading-none tracking-tight">
+              견적서
+            </h1>
+          </div>
+          <div className="mt-1 text-right text-xs leading-6 text-[#8a9098]">
+            <div>
+              No.&nbsp;<span className="text-[#16181d]">{quoteNo || "—"}</span>
+            </div>
+            <div>
+              Date&nbsp;<span className="text-[#16181d]">{quoteDate || "—"}</span>
+            </div>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {/* 공급받는자 */}
-          <div className="border border-[#ccc] p-4 text-sm">
-            <div className="mb-2 text-xs font-semibold text-[#888]">
-              공급받는자
+        {/* From / To */}
+        <div className="mt-11 grid gap-10 sm:grid-cols-2">
+          <div>
+            <div className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#b3b8c0]">
+              To
             </div>
-            <div className="text-lg font-semibold">
-              {receiver.company || "○○○"} <span className="text-sm">귀하</span>
+            <div className="mt-2.5 text-lg font-semibold">
+              {receiver.company || "○○○"}
+              <span className="ml-1 text-sm font-normal text-[#8a9098]">
+                귀하
+              </span>
             </div>
-            <div className="mt-1 text-[#555]">
-              {receiver.manager && <div>담당 : {receiver.manager}</div>}
-              {receiver.phone && <div>연락처 : {receiver.phone}</div>}
+            <div className="mt-2 flex flex-col gap-0.5 text-sm text-[#6b7280]">
+              {receiver.manager && <div>담당 {receiver.manager}</div>}
+              {receiver.phone && <div>{receiver.phone}</div>}
             </div>
           </div>
-          {/* 공급자 */}
-          <div className="relative border border-[#ccc] p-4 text-sm">
-            <div className="mb-2 text-xs font-semibold text-[#888]">공급자</div>
-            <div className="text-lg font-semibold">{company.nameKo}</div>
-            <div className="mt-1 leading-relaxed text-[#555]">
-              <div>대표 : {company.ceo}</div>
-              {bizNo && <div>사업자등록번호 : {bizNo}</div>}
-              <div>주소 : {company.address}</div>
-              <div>전화 : {company.phone}</div>
+          <div>
+            <div className="text-[0.62rem] font-semibold uppercase tracking-[0.25em] text-[#b3b8c0]">
+              From
             </div>
-            <span className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#c33] text-[10px] text-[#c33]">
-              (인)
-            </span>
+            <div className="mt-2.5 text-lg font-semibold">{company.nameKo}</div>
+            <div className="mt-2 flex flex-col gap-0.5 text-sm text-[#6b7280]">
+              <div>대표 {company.ceo}</div>
+              {bizNo && <div>사업자등록번호 {bizNo}</div>}
+              <div>{company.address}</div>
+              <div>{company.phone}</div>
+            </div>
           </div>
         </div>
 
         {(event.name || event.date || event.place) && (
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border border-[#eee] bg-[#fafafa] px-4 py-3 text-sm text-[#444]">
-            {event.name && <span>행사명 : {event.name}</span>}
-            {event.date && <span>행사일 : {event.date}</span>}
-            {event.place && <span>장소 : {event.place}</span>}
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-1.5 border-t border-[#eef0f2] pt-6 text-sm text-[#6b7280]">
+            {event.name && (
+              <span>
+                <span className="text-[#b3b8c0]">행사명</span> {event.name}
+              </span>
+            )}
+            {event.date && (
+              <span>
+                <span className="text-[#b3b8c0]">행사일</span> {event.date}
+              </span>
+            )}
+            {event.place && (
+              <span>
+                <span className="text-[#b3b8c0]">장소</span> {event.place}
+              </span>
+            )}
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-between border-y-2 border-[#1a1a1a] py-3">
-          <span className="text-sm font-semibold">합계금액 (부가세 포함)</span>
-          <span className="text-2xl font-bold">₩ {won(total)}</span>
+        {/* Total banner */}
+        <div className="mt-9 flex items-baseline justify-between border-y border-[#16181d] py-5">
+          <span className="text-sm font-medium text-[#6b7280]">
+            합계금액 <span className="text-[#b3b8c0]">(VAT 포함)</span>
+          </span>
+          <span className="text-[2rem] font-bold leading-none tracking-tight text-[#0d1b2e]">
+            {"₩"}
+            {won(total)}
+          </span>
         </div>
 
-        {/* 품목 표 */}
-        <table className="mt-5 w-full border-collapse text-sm">
+        {/* Line items */}
+        <table className="mt-8 w-full text-sm">
           <thead>
-            <tr className="border-y border-[#1a1a1a] bg-[#f4f4f4] text-[#333]">
-              <th className="w-10 border-r border-[#ddd] px-2 py-2">No</th>
-              <th className="border-r border-[#ddd] px-2 py-2 text-left">품목</th>
-              <th className="w-16 border-r border-[#ddd] px-2 py-2">수량</th>
-              <th className="w-28 border-r border-[#ddd] px-2 py-2 text-right">
-                단가
-              </th>
-              <th className="w-32 px-2 py-2 text-right">금액</th>
+            <tr className="border-b border-[#16181d] text-[0.72rem] uppercase tracking-wider text-[#b3b8c0]">
+              <th className="pb-3 text-left font-semibold">품목</th>
+              <th className="w-16 pb-3 text-right font-semibold">수량</th>
+              <th className="w-28 pb-3 text-right font-semibold">단가</th>
+              <th className="w-32 pb-3 text-right font-semibold">금액</th>
             </tr>
           </thead>
           <tbody>
-            {(filledItems.length ? filledItems : [{ id: "e", name: "", qty: "", price: "" }]).map(
-              (it, i) => (
-                <tr key={it.id} className="border-b border-[#eee]">
-                  <td className="border-r border-[#eee] px-2 py-2 text-center text-[#666]">
-                    {i + 1}
-                  </td>
-                  <td className="border-r border-[#eee] px-2 py-2">
-                    {it.name || " "}
-                  </td>
-                  <td className="border-r border-[#eee] px-2 py-2 text-center">
-                    {it.qty ? won(num(it.qty)) : ""}
-                  </td>
-                  <td className="border-r border-[#eee] px-2 py-2 text-right">
-                    {it.price ? won(num(it.price)) : ""}
-                  </td>
-                  <td className="px-2 py-2 text-right">
-                    {it.name || it.price
-                      ? won(num(it.qty) * num(it.price))
-                      : ""}
-                  </td>
-                </tr>
-              ),
-            )}
+            {rows.map((it) => (
+              <tr key={it.id} className="border-b border-[#f0f1f3]">
+                <td className="py-3.5 pr-3">{it.name || " "}</td>
+                <td className="py-3.5 text-right text-[#6b7280]">
+                  {it.qty ? won(num(it.qty)) : ""}
+                </td>
+                <td className="py-3.5 text-right text-[#6b7280]">
+                  {it.price ? won(num(it.price)) : ""}
+                </td>
+                <td className="py-3.5 text-right font-medium">
+                  {it.name || it.price ? won(num(it.qty) * num(it.price)) : ""}
+                </td>
+              </tr>
+            ))}
           </tbody>
-          <tfoot className="text-[#222]">
-            <tr className="border-b border-[#eee]">
-              <td colSpan={4} className="px-2 py-2 text-right font-medium">
-                공급가액
-              </td>
-              <td className="px-2 py-2 text-right">{won(supplyExVat)}</td>
-            </tr>
-            <tr className="border-b border-[#eee]">
-              <td colSpan={4} className="px-2 py-2 text-right font-medium">
-                부가세 (10%)
-              </td>
-              <td className="px-2 py-2 text-right">{won(vat)}</td>
-            </tr>
-            <tr className="border-b-2 border-[#1a1a1a] bg-[#f4f4f4]">
-              <td colSpan={4} className="px-2 py-2.5 text-right font-bold">
-                합계
-              </td>
-              <td className="px-2 py-2.5 text-right text-base font-bold">
-                ₩ {won(total)}
-              </td>
-            </tr>
-          </tfoot>
         </table>
 
-        <div className="mt-5 flex flex-col gap-1 text-sm text-[#555]">
-          <div>· 유효기간 : {validity}</div>
-          {note && <div className="whitespace-pre-wrap">· 비고 : {note}</div>}
-          <div className="mt-3 text-center text-[#888]">
-            위와 같이 견적서를 제출합니다.
+        {/* Totals */}
+        <div className="mt-6 flex justify-end">
+          <div className="flex w-full max-w-[260px] flex-col gap-2.5 text-sm">
+            <div className="flex justify-between text-[#6b7280]">
+              <span>공급가액</span>
+              <span className="text-[#16181d]">{won(supplyExVat)}</span>
+            </div>
+            <div className="flex justify-between text-[#6b7280]">
+              <span>부가세 (10%)</span>
+              <span className="text-[#16181d]">{won(vat)}</span>
+            </div>
+            <div className="mt-1 flex items-baseline justify-between border-t border-[#16181d] pt-3">
+              <span className="text-sm font-semibold">합계</span>
+              <span className="text-lg font-bold text-[#0d1b2e]">
+                {"₩"}
+                {won(total)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Notes */}
+        <div className="mt-12 flex flex-col gap-1 border-t border-[#eef0f2] pt-6 text-xs leading-relaxed text-[#8a9098]">
+          <div>유효기간 · {validity}</div>
+          {note && <div className="whitespace-pre-wrap">비고 · {note}</div>}
+          <div className="mt-4 text-[#c3c7ce]">
+            본 견적서는 참고용이며, 최종 금액은 협의 후 확정됩니다.
           </div>
         </div>
       </div>
